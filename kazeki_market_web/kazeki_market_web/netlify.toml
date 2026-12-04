@@ -1,0 +1,10 @@
+# Netlify дээрх build тохиргоо (Netlify-ийн UI тохиргооноос давуу эрхтэй)
+[build]
+  publish = "build/web"
+  command = """
+    git clone https://github.com/flutter/flutter.git -b stable --depth 1 &&
+    flutter/bin/flutter create . --platforms web --project-name kazeki_market &&
+    sed -i 's|<title>.*</title>|<title>Kazeki Market</title>|' web/index.html &&
+    sed -i 's|content="#[0-9A-Fa-f]*"|content="#0E0F14"|' web/index.html &&
+    flutter/bin/flutter build web --release
+  """
