@@ -1,0 +1,16 @@
+[build]
+  base = "kazeki_market_web/kazeki_market_web"
+  publish = "build/web"
+  command = '''
+    sdk_dir=$(mktemp -d) &&
+    trap 'rm -rf "$sdk_dir"' EXIT &&
+    sdk_archive="$sdk_dir/flutter.tar.xz" &&
+    curl -fsSL --retry 3 -o "$sdk_archive" https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.1-stable.tar.xz &&
+    printf '%s  %s\n' '4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678' "$sdk_archive" | sha256sum -c - &&
+    tar -xJf "$sdk_archive" -C "$sdk_dir" --strip-components=1 &&
+    rm "$sdk_archive" &&
+    "$sdk_dir/bin/flutter" create . --platforms web --project-name kazeki_market --no-pub &&
+    sed -i 's|<title>.*</title>|<title>Kazeki Market</title>|' web/index.html &&
+    sed -i 's|content="#[0-9A-Fa-f]*"|content="#0E0F14"|' web/index.html &&
+    "$sdk_dir/bin/flutter" build web --release
+  '''
